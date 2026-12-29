@@ -149,15 +149,14 @@
   const CODE_HINT = 'Чат, добавление программ и список учениц – тариф 03, остальное с тарифа 02.<br>Имена, уроки, даты и ответы помощника условные.';
   const HINT = {
     tilda: 'Так выглядят курсы на Тильде. Уроки в примере условные.',
-    her: 'Можно нажимать. Напишите вопрос в чате, затем откройте «На коде: вы» и ответьте.<br>' + CODE_HINT,
+    her: 'Программы закреплены в меню: нажмите на любую. Напишите вопрос в чате, затем откройте «На коде: вы» и ответьте.<br>' + CODE_HINT,
     you: 'Выберите ученицу в списке и ответьте ей. Ответ появится у неё в чате.<br>' + CODE_HINT
   };
-  const NAV = { home: 'Главная', progs: 'Программы', chat: 'Чат', sub: 'Подписка' };
   const ALL = 12;
   const less = n => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'урок' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'урока' : 'уроков');
   // Готовые ответы помощника. Вопросы о здоровье он всегда передаёт Александре
   const FAQ = [
-    { q: 'Где мои уроки?', re: /урок|программ|где/i, a: 'Кнопка «Продолжить» на главной ведёт на урок, где вы остановились.' },
+    { q: 'Где мои уроки?', re: /урок|программ|где/i, a: 'Выберите программу в меню и нажмите «Продолжить»: откроется урок, где вы остановились.' },
     { q: 'Как отменить подписку?', re: /подписк|отмен|оплат/i, a: 'Откройте «Подписка» и нажмите «Отменить подписку». Доступ останется до конца оплаченного месяца.' },
     { q: 'Во время упражнения стало больно' }
   ];
@@ -170,7 +169,7 @@
     { n: 'Ирина', p: 'lang', l: 12, w: 'Заходила сегодня', s: 'до 9 января', q: 'ком в горле, храп' }
   ];
   const st = {
-    tab: 'home', lesson: 5, open: false, off: false, who: 0, wait: false, fresh: false,
+    tab: 'prog', cur: '', les: {}, open: false, off: false, who: 0, wait: false, fresh: false,
     chats: [[['bot', 'Здравствуйте! Выберите вопрос или напишите свой. Если не смогу ответить, передам Александре.']], [], [], []]
   };
   let mode = 'tilda', mine = [];
@@ -181,25 +180,28 @@
   };
 
   function code() {
-    const el = $('#cab'), her = mode === 'her', rest = Object.keys(P).filter(x => !mine.includes(x));
+    const el = $('#cab'), her = mode === 'her', has = x => mine.includes(x);
+    // Урок, на котором ученица остановилась в каждой программе. Для примера первая уже начата
+    const at = x => st.les[x] || (x === mine[0] ? 5 : 1), cur = has(st.cur) ? st.cur : mine[0];
     const act = el.contains(document.activeElement) ? JSON.stringify(document.activeElement.dataset) : '';
     if (her && st.tab === 'chat') st.fresh = false;
     el.className = 'tl cc' + (her ? '' : ' own');
-    const price = `${rub(SUB(mine.length))}&nbsp;в&nbsp;месяц`, now = P[mine[0]].t, left = st.lesson > ALL, dot = '<i class="dot"></i>';
+    const price = `${rub(SUB(mine.length))}&nbsp;в&nbsp;месяц`, now = P[cur].t, lesson = at(cur), left = lesson > ALL, dot = '<i class="dot"></i>';
     const chat = () => `<div class="cc-m" tabindex="0" role="log" aria-label="Переписка"></div>
       ${her ? `<div class="cc-q">${FAQ.map((f, i) => `<button data-q="${i}">${f.q}</button>`).join('')}</div>` : ''}
       <form class="cc-f"><input type="text" maxlength="300" autocomplete="off" aria-label="${her ? 'Ваш вопрос' : 'Ваш ответ'}" placeholder="${her ? 'Напишите вопрос' : 'Напишите ответ'}"><button aria-label="Отправить">${ar}</button></form>`;
     // Круг: сколько уроков пройдено из всех
     const ring = n => `<svg class="cc-ring" viewBox="0 0 120 120" role="img" aria-label="Пройдено ${n} из ${ALL}"><circle cx="60" cy="60" r="54"/><circle class="on" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="${n / ALL * 100} 100"${n ? '' : ' opacity="0"'}/><text x="60" y="60">${Math.round(n / ALL * 100)}%</text></svg>`;
     const table = l => `<dl class="cc-tb">${l.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-    const past = Math.min(st.lesson - 1, ALL), till = st.off ? 'отменена, до 30 января' : 'до 30 января';
-    const row = (tab, t, s, d) => `<button data-tab="${tab}" data-row="${t}"><b>${t}${d ? dot : ''}</b><span>${s}</span></button>`;
+    const past = Math.min(lesson - 1, ALL), till = st.off ? 'отменена, до 30 января' : 'до 30 января';
+    const pic = x => `<img src="https://static.tildacdn.com/${P[x].i}" alt="" width="920" height="480">`;
     const V = {
-      home: () => `<h3>Здравствуйте, Марина</h3><div class="cc-home">
-        <section>${video}<div class="cc-now"><div><h4>${left ? 'Программа пройдена' : `Урок ${st.lesson} из ${ALL}`}</h4><p>${now}${left ? '' : ', 12&nbsp;минут'}</p></div>${left ? '' : '<button class="tl-next" data-open="1">Продолжить</button>'}</div></section>
-        <nav class="cc-rows" aria-label="Коротко"><h4>Мой прогресс</h4><div class="cc-pg">${ring(past)}${table([['Пройдено', less(past)], ['Осталось', less(ALL - past)], ['Подписка', till]])}</div>${row('chat', 'Чат с Александрой', st.wait ? 'Вопрос отправлен, ждём ответ' : st.fresh ? 'Александра ответила' : 'Задать вопрос', st.fresh)}</nav></div>`,
-      lesson: () => `<button class="cc-back" data-back="1">‹ На главную</button><h3>Урок ${st.lesson}</h3><p>${now}</p>${video}<div class="cc-act"><button class="tl-next" data-done="1">Завершить урок</button><button class="cc-b" data-tab="chat">Задать вопрос</button></div>`,
-      progs: () => `<h3>Мои программы</h3><div class="cc-l">${mine.map((x, i) => `<div><b>${P[x].t}</b><span>${i ? 'следующая по порядку' : left ? 'пройдена' : `сейчас, урок ${st.lesson} из ${ALL}`}</span></div>`).join('')}</div>${rest.length ? `<h4>Можно добавить</h4><div class="cc-pc">${rest.map(x => `<article><div class="ph ph-${x}"><img src="https://static.tildacdn.com/${P[x].i}" alt="" width="920" height="480" loading="lazy"></div><h5>${P[x].t}</h5><p>${P[x].d}</p><div><button class="cc-b" data-add="${x}">Добавить</button><a class="link" href="${SITE}${P[x].u}" target="_blank" rel="noopener" aria-label="Подробнее: ${P[x].t}">Подробнее</a></div></article>`).join('')}</div>` : ''}<p>Подписка сейчас: ${price}</p>`,
+      // Своя программа: урок и прогресс. Чужая: что это и как добавить
+      prog: () => has(st.cur) ? `<h3>${now}</h3><div class="cc-home">
+        <section>${video}<div class="cc-now"><div><h4>${left ? 'Программа пройдена' : `Урок ${lesson} из ${ALL}`}</h4>${left ? '' : '<p>12&nbsp;минут</p>'}</div>${left ? '' : `<button class="tl-next" data-open="1">${lesson > 1 ? 'Продолжить' : 'Начать'}</button>`}</div></section>
+        <section><h4>Мой прогресс</h4><div class="cc-pg">${ring(past)}${table([['Пройдено', less(past)], ['Осталось', less(ALL - past)], ['Подписка', till]])}</div></section></div>`
+        : `<h3>${P[st.cur].t}</h3><div class="cc-new"><div class="ph ph-${st.cur}">${pic(st.cur)}</div><div><p>${P[st.cur].d}</p><p>${SUB(mine.length + 1) === SUB(mine.length) ? `Стоимость подписки не изменится: ${price}` : `Сейчас подписка ${price}, с&nbsp;этой программой ${rub(SUB(mine.length + 1))}`}</p><div class="cc-act"><button class="tl-next" data-add="${st.cur}">Добавить</button><a class="link" href="${SITE}${P[st.cur].u}" target="_blank" rel="noopener" aria-label="Подробнее: ${P[st.cur].t}">Подробнее</a></div></div></div>`,
+      lesson: () => `<button class="cc-back" data-back="1">‹ К программе</button><h3>Урок ${lesson}</h3><p>${now}</p>${video}<div class="cc-act"><button class="tl-next" data-done="1">Завершить урок</button><button class="cc-b" data-tab="chat">Задать вопрос</button></div>`,
       chat: () => `<h3>Чат</h3><p>Помощник отвечает сразу, Александра – когда освободится.</p>${chat()}`,
       sub: () => `<h3>Подписка</h3>${table([['Стоимость', price], [st.off ? 'Статус' : 'Следующая оплата', st.off ? 'отменена, доступ до 30 января' : '30 января'], ['Программы', mine.map(x => P[x].t).join(', ')]])}<button class="cc-b" data-off="1">${st.off ? 'Вернуть подписку' : 'Отменить подписку'}</button>`,
       own: () => {
@@ -208,15 +210,24 @@
       }
     };
     const view = her ? (st.open ? 'lesson' : st.tab) : 'own';
+    // Меню как список чатов в Телеграме: фото, название и что сейчас происходит
+    const item = (d, on, img, t, s, n, id) => `<button ${d} aria-pressed="${on}">${img ? `<span class="av${id ? ` av-${id}` : ''}">${img}</span>` : ''}<span><b>${t}${n ? dot : ''}</b><span>${s}</span></span></button>`;
+    const next = mine.find(x => x !== mine[0] && at(x) === 1);
+    const state = x => !has(x) ? 'Можно добавить' : at(x) > ALL ? 'Пройдена' : at(x) > 1 ? `Урок ${at(x)} из ${ALL}` : x === next ? 'Следующая' : 'В подписке';
     const side = her
-      ? Object.keys(NAV).map(k => `<button data-tab="${k}" aria-pressed="${k === st.tab}">${NAV[k]}${k === 'chat' && st.fresh ? dot : ''}</button>`).join('')
-      : G.map((g, i) => `<button data-who="${i}" aria-pressed="${i === st.who}"><b>${g.n}${!i && st.wait ? dot : ''}</b><span>${i ? g.w : st.wait ? 'Ждёт ответа' : 'Заходила сегодня'}</span></button>`).join('');
-    el.innerHTML = `<div class="cc-side"><b>${her ? 'Александра Бажан' : 'Ученицы'}</b><div>${side}</div></div><div class="cc-main v-${view}">${V[view]()}</div>`;
+      ? `<b>Александра Бажан</b><div class="cc-pr" role="group" aria-label="Программы">${[...mine, ...Object.keys(P).filter(x => !has(x))].map(x => item(`data-prog="${x}"${has(x) ? '' : ' class="no"'}`, st.tab === 'prog' && st.cur === x, pic(x), P[x].t, state(x), false, x)).join('')}</div><div class="cc-nv">${item('data-tab="chat"', st.tab === 'chat', '', 'Чат', st.wait ? 'Ждём ответ' : st.fresh ? 'Александра ответила' : 'Задать вопрос', st.fresh)}${item('data-tab="sub"', st.tab === 'sub', '', 'Подписка', till)}</div>`
+      : `<b>Ученицы</b><div>${G.map((g, i) => item(`data-who="${i}"`, i === st.who, '', g.n, i ? g.w : st.wait ? 'Ждёт ответа' : 'Заходила сегодня', !i && st.wait)).join('')}</div>`;
+    const pos = $('.cc-pr', el) ? $('.cc-pr', el).scrollLeft : 0;
+    el.innerHTML = `<div class="cc-side">${side}</div><div class="cc-main v-${view}">${V[view]()}</div>`;
+    // На телефоне меню листается вбок: выбранная программа остаётся на виду
+    const strip = $('.cc-pr', el), sel = strip && $('[aria-pressed="true"]', strip);
+    if (strip) { strip.scrollLeft = pos; if (sel) { const a = sel.getBoundingClientRect(), b = strip.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) strip.scrollLeft += a.left - b.left; } }
     const on = (k, f) => $$(`[data-${k}]`, el).forEach(b => b.onclick = () => { f(b.dataset[k]); code(); });
     on('tab', v => { st.tab = v; st.open = false; });
+    on('prog', v => { st.tab = 'prog'; st.cur = v; st.open = false; });
     on('open', () => { st.open = true; });
     on('back', () => { st.open = false; });
-    on('done', () => { st.open = false; st.lesson++; });
+    on('done', () => { st.open = false; st.les[cur] = lesson + 1; });
     on('add', v => { mine = [...mine, v]; });
     on('off', () => { st.off = !st.off; });
     on('who', v => { st.who = +v; });
@@ -254,6 +265,8 @@
     b.classList.toggle('new', b.dataset.k === 'you' && st.wait);
   });
   function cabinet(list, cur) {
+    // Новая подборка из квиза: открываем её первую программу
+    if (list !== mine) { st.cur = list[0]; st.les = {}; st.tab = 'prog'; st.open = false; }
     mine = list;
     $('#cab-hint').innerHTML = HINT[mode];
     seg();
