@@ -373,3 +373,21 @@ body.in-quiz .w-fab { opacity: 0; pointer-events: none; }
 .av-nauli img { object-position: 70% 50%; }
 .av-lang img { object-position: 60% 50%; }
 @media (max-width: 899px) { .cc-pr button { width: 17rem; } }
+.fx { display: grid; gap: 1.25rem var(--gap); margin-top: clamp(2.5rem, 5vw, 5rem); }
+.fx h3 { font-size: var(--fs-h2); line-height: 1.05; letter-spacing: -.025em; text-wrap: balance; }
+.fx dl { margin: 0; }
+.fx dl > div { display: grid; gap: .25rem var(--gap); padding: 1rem 0; border-top: 1px solid var(--mist); }
+.fx dt { font-size: var(--fs-h3); font-weight: 500; line-height: 1.2; letter-spacing: -.015em; }
+.fx dd { margin: 0; color: var(--soft); line-height: 1.4; }
+.fx table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.fx th, .fx td { padding: .875rem .75rem .875rem 0; text-align: left; vertical-align: top; font-weight: 400; line-height: 1.3; }
+.fx th:first-child, .fx td:first-child { width: 26%; }
+.fx tbody tr { border-top: 1px solid var(--mist); }
+.fx thead th, .fx tbody th { color: var(--soft); font-size: var(--fs-meta); }
+.fx thead th:last-child { color: var(--accent); }
+.fx tbody td { color: var(--soft); }
+.fx tbody td:last-child { color: var(--ink); font-weight: 500; }
+@media (min-width: 700px) { .fx dl > div { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1280px) { .fx { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
+.fx .hint { margin-top: 1rem; }
+@media (max-width: 599px) { .fx th:first-child, .fx td:first-child { width: 22%; } }
