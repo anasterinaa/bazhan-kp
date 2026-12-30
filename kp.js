@@ -114,7 +114,7 @@
     $('.t', q).focus({ preventScroll: true });
     $('[data-again]', q).onclick = () => { reset(); draw(); };
     $('[data-buy]', q).onclick = e => {
-      if (buy) { st.tab = 'home'; st.open = false; if (mode === 'you') mode = 'her'; cabinet(buy); $('#cabinet').scrollIntoView(); }
+      if (buy) { st.tab = 'prog'; st.cur = buy[0]; st.open = false; if (mode === 'you') mode = 'her'; cabinet(buy); $('#cabinet').scrollIntoView(); }
       else { const b = e.currentTarget; b.disabled = true; b.textContent = 'Здесь откроется запись'; b.style.paddingRight = '1.625rem'; }
     };
   }

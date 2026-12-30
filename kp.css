@@ -391,3 +391,53 @@ body.in-quiz .w-fab { opacity: 0; pointer-events: none; }
 @media (min-width: 1280px) { .fx { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
 .fx .hint { margin-top: 1rem; }
 @media (max-width: 599px) { .fx th:first-child, .fx td:first-child { width: 22%; } }
+:root { --ink: #111; --graphite: #333; --grey: #666; --soft: #6b6b6b; --soft-d: #c8c8c8; --cocoa: #3a2b22; }
+.g { color: var(--accent); }
+.st.dark, .final, .pz-card.dark, .pair:hover, .tl-next:hover, .cc-f button:hover { background: var(--cocoa); }
+.pz-plan li span, .pz-plan.dark li span, .q-step .h:has(+ .multi) { color: var(--grey); }
+.f-nav { color: var(--ink); }
+.hero-cta .btn.ghost:not(:hover), .q .btn.ghost:not(:hover), .cc-b, .cc-q button, .cc-main .cc-back, .r small, .fx thead th:last-child { color: var(--ink); }
+.month div.on small { color: #e6e6e6; }
+:root { --fw: 350; --fw-b: 400; }
+body { font-weight: var(--fw); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+button, input { font-weight: inherit; }
+h2 { font-weight: var(--fw-b); }
+.case h3 { font-weight: var(--fw-b); }
+.range-val { font-weight: var(--fw-b); }
+.tname { font-weight: var(--fw-b); }
+.price { font-weight: var(--fw-b); }
+.price small { font-weight: var(--fw); }
+.why b { font-weight: var(--fw-b); }
+.lead-t { font-weight: var(--fw-b); }
+.err-t { font-weight: var(--fw-b); }
+.done b { font-weight: var(--fw-b); }
+.verdict .t b { font-weight: var(--fw-b); }
+.sum p b { font-weight: var(--fw-b); }
+.w-head b { font-weight: var(--fw-b); }
+.ba figcaption b { font-weight: var(--fw-b); }
+.find b { font-weight: var(--fw-b); }
+.st b { font-weight: var(--fw-b); }
+.blurdemo { font-weight: var(--fw-b); }
+h1, h2, h3, b, strong { font-weight: var(--fw-b); }
+.pair { font-weight: var(--fw-b); }
+.brand b { font-weight: var(--fw-b); }
+.h-logo { font-weight: var(--fw-b); }
+.hero h1 { font-weight: var(--fw-b); }
+.hern-card b { font-weight: var(--fw-b); }
+.ec h3 { font-weight: var(--fw-b); }
+.band-ix b { font-weight: var(--fw-b); }
+.pz-plan .pr b { font-weight: var(--fw-b); }
+.pz-plan .pr .pre { font-weight: var(--fw); }
+.pz-card h3 { font-weight: var(--fw-b); }
+.tl-l.on { font-weight: var(--fw-b); }
+.tl-l i { font-weight: var(--fw); }
+.cmp-r b small { font-weight: var(--fw); }
+.f-nav b { font-weight: var(--fw); }
+.pz-plan .t b { font-weight: var(--fw); }
+.pz-plan .ap { font-weight: var(--fw); }
+.cc h4 { font-weight: var(--fw-b); }
+.pz-plan .t span, .pz-plan.dark .t span:not(.rec) { font-weight: var(--fw-b); }
+.cc-ring text { font-weight: var(--fw-b); }
+.fx dt { font-weight: var(--fw-b); }
+.fx th, .fx td { font-weight: var(--fw); }
+.fx tbody td:last-child { font-weight: var(--fw-b); }
