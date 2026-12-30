@@ -453,3 +453,10 @@ h1, h2, h3, b, strong { font-weight: var(--fw-b); }
 #talk .pz-card ul { margin-top: 1rem; }
 #talk .pz-card ul li:first-child { border-top: 0; }
 #talk .pz-card ul + h3 { margin-top: clamp(2rem, 1.6rem + 1.2vw, 2.75rem); }
+@media (max-width: 1023px) {
+  #talk .pz-card li.full { text-wrap: wrap; padding-right: 0; }
+}
+@media (max-width: 767px) { #talk .pz-card { padding-inline: 1.25rem; } }
+@media (max-width: 389px) { #talk .pz-card { padding-inline: 1rem; } }
+@media (min-width: 376px) and (max-width: 767px) { #talk .pz-card li.full { text-wrap: balance; } }
+#talk .pz-card h3 { text-wrap: balance; }
