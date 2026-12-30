@@ -460,3 +460,20 @@ h1, h2, h3, b, strong { font-weight: var(--fw-b); }
 @media (max-width: 389px) { #talk .pz-card { padding-inline: 1rem; } }
 @media (min-width: 376px) and (max-width: 767px) { #talk .pz-card li.full { text-wrap: balance; } }
 #talk .pz-card h3 { text-wrap: balance; }
+#talk .pz-card.dark { display: flex; flex-direction: column; }
+#talk .pz-card .path { flex: 1; display: flex; flex-flow: column nowrap; justify-content: space-between; align-items: flex-start; gap: .625rem; }
+#talk .pz-card .path li { position: relative; left: calc(var(--k) * 100%); translate: calc(var(--k) * -100%); rotate: var(--r); padding: .75rem 1.25rem; font-size: var(--fs-body) !important; white-space: nowrap; animation: sway var(--d) ease-in-out infinite alternate; }
+#talk .path li:not(:last-child)::after { content: "↓"; }
+#talk .path li:nth-child(1) { --k: .04; --r: -2deg; --d: 3.4s; }
+#talk .path li:nth-child(2) { --k: .62; --r: 2.5deg; --d: 4.1s; }
+#talk .path li:nth-child(3) { --k: .22; --r: -1.5deg; --d: 3.7s; }
+#talk .path li:nth-child(4) { --k: .94; --r: 2deg; --d: 4.4s; }
+#talk .path li:nth-child(5) { --k: .38; --r: -2.5deg; --d: 3.5s; }
+#talk .path li:nth-child(6) { --k: .08; --r: 2deg; --d: 4.2s; }
+#talk .path li:nth-child(7) { --k: .72; --r: -1.5deg; --d: 3.8s; }
+@keyframes sway { from { transform: translate(-5px, 3px); } to { transform: translate(5px, -3px); } }
+@media (prefers-reduced-motion: reduce) { #talk .pz-card .path li { animation: none; } }
+@media (min-width: 1024px) {
+  #talk .pz-card .path { gap: .5rem; }
+  #talk .pz-card .path li { padding: 1rem clamp(1.75rem, 1rem + 1vw, 2.75rem); }
+}
