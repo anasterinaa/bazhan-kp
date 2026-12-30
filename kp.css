@@ -441,7 +441,8 @@ h1, h2, h3, b, strong { font-weight: var(--fw-b); }
 .fx dt { font-weight: var(--fw-b); }
 .fx th, .fx td { font-weight: var(--fw); }
 .fx tbody td:last-child { font-weight: var(--fw-b); }
-.part { border-top: 0; border-bottom: 2px solid var(--accent); padding: 0 0 clamp(1.25rem, .9rem + 1.2vw, 2.25rem); }
+.part { background: var(--accent); color: #fff; border: 0; border-radius: var(--r-lg); padding: clamp(1.5rem, 1rem + 2.5vw, 4rem); }
+.part span { color: #fff; }
 #talk .sec-head { margin-bottom: clamp(2rem, 1.4rem + 2vw, 3.5rem); }
 #talk .pz-incl { gap: clamp(1rem, .7rem + 1vw, 1.75rem); }
 #talk .pz-card { padding: clamp(1.75rem, 1.2rem + 2vw, 3.25rem); }
